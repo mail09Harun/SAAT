@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dijital Saat - LCD</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            overflow: hidden;
+            font-family: 'Orbitron', monospace;
+            touch-action: manipulation;
+        }
+
+        #container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        #clock {
+            font-size: 200px;
+            font-weight: 900;
+            letter-spacing: 20px;
+            color: #ff0000;
+            user-select: none;
+            line-height: 1;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .colon {
+            display: inline-block;
+            transition: opacity 0.3s ease;
+            margin: 0 5px;
+        }
+
+        .colon.blink {
+            opacity: 0;
+        }
+
+        #menu-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background-color: rgba(60, 60, 60, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+
+        #menu-button:hover {
+            background-color: rgba(80, 80, 80, 0.9);
+            transform: scale(1.05);
+        }
+
+        .menu-line {
+            width: 25px;
+            height: 3px;
+            background-color: #fff;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        #menu-button.active .menu-line:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+
+        #menu-button.active .menu-line:nth-child(2) {
+            opacity: 0;
+        }
+
+        #menu-button.active .menu-line:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+        #controls {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 350px;
+            height: 100vh;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            box-shadow: -5px 0 20px rgba(0, 0, 0, 0.5);
+            padding: 80px 30px 30px 30px;
+            transition: right 0.4s ease;
+            z-index: 1500;
+            overflow-y: auto;
+        }
+
+        #controls.show {
+            right: 0;
+        }
+
+        .control-section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            color: #999;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .color-btn {
+            width: 100%;
+            aspect-ratio: 1;
+            border: 3px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.05);
+            border-color: #fff;
+        }
+
+        .color-btn:active {
+            transform: scale(0.95);
+        }
+
+        .color-btn.active {
+            border-color: #fff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-direction: column;
+        }
+
+        .control-btn {
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #444 0%, #666 100%);
+            color: #fff;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: Arial, sans-serif;
+        }
+
+        .control-btn:hover {
+            background: linear-gradient(135deg, #555 0%, #777 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .size-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            #clock {
+                font-size: 110px;
+                letter-spacing: 10px;
+            }
+
+            #controls {
+                width: 280px;
+                right: -300px;
+                padding: 70px 20px 20px 20px;
+            }
+
+            .color-grid {
+                gap: 8px;
+            }
+
+            #menu-button {
+                width: 45px;
+                height: 45px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #clock {
+                font-size: 75px;
+                letter-spacing: 5px;
+            }
+
+            #controls {
+                width: 100vw;
+                right: -100vw;
+            }
+
+            #controls.show {
+                right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="menu-button">
+        <div class="menu-line"></div>
+        <div class="menu-line"></div>
+        <div class="menu-line"></div>
+    </div>
+
+    <div id="container">
+        <div id="clock">
+            <span id="hours">00</span><span class="colon" id="colon">:</span><span id="minutes">00</span>
+        </div>
+    </div>
+
+    <div id="controls">
+        <div class="control-section">
+            <div class="section-title">Renk Seçimi</div>
+            <div class="color-grid">
+                <button class="color-btn active" style="background-color: #ff0000;" data-color="#ff0000"></button>
+                <button class="color-btn" style="background-color: #00ff00;" data-color="#00ff00"></button>
+                <button class="color-btn" style="background-color: #0000ff;" data-color="#0000ff"></button>
+                <button class="color-btn" style="background-color: #ffff00;" data-color="#ffff00"></button>
+                <button class="color-btn" style="background-color: #ff00ff;" data-color="#ff00ff"></button>
+                <button class="color-btn" style="background-color: #00ffff;" data-color="#00ffff"></button>
+                <button class="color-btn" style="background-color: #ff8800;" data-color="#ff8800"></button>
+                <button class="color-btn" style="background-color: #ffffff;" data-color="#ffffff"></button>
+                <button class="color-btn" style="background-color: #8800ff;" data-color="#8800ff"></button>
+            </div>
+        </div>
+
+        <div class="control-section">
+            <div class="section-title">Boyut Ayarı</div>
+            <div class="size-controls">
+                <button class="control-btn" id="increase">+ Büyüt</button>
+                <button class="control-btn" id="decrease">- Küçült</button>
+            </div>
+        </div>
+
+        <div class="control-section">
+            <div class="button-group">
+                <button class="control-btn" id="fullscreen">⛶ Tam Ekran</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const clock = document.getElementById('clock');
+        const hoursElement = document.getElementById('hours');
+        const minutesElement = document.getElementById('minutes');
+        const colonElement = document.getElementById('colon');
+        const colorButtons = document.querySelectorAll('.color-btn');
+        const increaseBtn = document.getElementById('increase');
+        const decreaseBtn = document.getElementById('decrease');
+        const fullscreenBtn = document.getElementById('fullscreen');
+        const controls = document.getElementById('controls');
+        const menuButton = document.getElementById('menu-button');
+
+        let currentSize = 200;
+
+        // Saat güncelleme
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            
+            hoursElement.textContent = hours;
+            minutesElement.textContent = minutes;
+        }
+
+        // İki nokta yanıp sönme (opacity kullanarak)
+        function blinkColon() {
+            colonElement.classList.toggle('blink');
+        }
+
+        // Menü aç/kapa
+        menuButton.addEventListener('click', () => {
+            controls.classList.toggle('show');
+            menuButton.classList.toggle('active');
+        });
+
+        // Dışarı tıklayınca menüyü kapat
+        document.addEventListener('click', (e) => {
+            if (!controls.contains(e.target) && !menuButton.contains(e.target)) {
+                controls.classList.remove('show');
+                menuButton.classList.remove('active');
+            }
+        });
+
+        // Renk değiştirme
+        colorButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Aktif rengi işaretle
+                colorButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const color = btn.getAttribute('data-color');
+                clock.style.color = color;
+            });
+        });
+
+        // Boyut artırma
+        increaseBtn.addEventListener('click', () => {
+            currentSize += 20;
+            if (currentSize > 400) currentSize = 400;
+            clock.style.fontSize = currentSize + 'px';
+        });
+
+        // Boyut azaltma
+        decreaseBtn.addEventListener('click', () => {
+            currentSize -= 20;
+            if (currentSize < 50) currentSize = 50;
+            clock.style.fontSize = currentSize + 'px';
+        });
+
+        // Tam ekran
+        fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    alert('Tam ekran modu desteklenmiyor veya izin verilmedi.');
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        // Mobil için responsive boyut
+        function adjustMobileSize() {
+            if (window.innerWidth <= 768) {
+                currentSize = 110;
+            } else if (window.innerWidth <= 480) {
+                currentSize = 75;
+            } else {
+                currentSize = 200;
+            }
+            clock.style.fontSize = currentSize + 'px';
+        }
+
+        // İlk yükleme
+        adjustMobileSize();
+        updateClock();
+
+        // Saat her saniye güncellenir
+        setInterval(updateClock, 1000);
+
+        // İki nokta her saniye yanıp söner
+        setInterval(blinkColon, 1000);
+
+        // Ekran boyutu değiştiğinde ayarla
+        window.addEventListener('resize', adjustMobileSize);
+
+        // İlk açılışta saati hemen göster
+        updateClock();
+    </script>
+</body>
+</html>
