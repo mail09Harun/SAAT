@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Digital Saat">
+    
+    <title>Digital 7-Segment Saat</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="clock-wrapper">
+            <div class="clock-display" id="clockDisplay">
+                <div class="digit-group">
+                    <div class="digit" id="hour1"></div>
+                    <div class="digit" id="hour2"></div>
+                </div>
+                <div class="colon" id="colon">:</div>
+                <div class="digit-group">
+                    <div class="digit" id="min1"></div>
+                    <div class="digit" id="min2"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-section">
+                <h3>Renk Seçimi</h3>
+                <div class="color-grid">
+                    <button class="color-btn" data-color="#FF0000" style="background: #FF0000;" title="Kırmızı"></button>
+                    <button class="color-btn" data-color="#00FF00" style="background: #00FF00;" title="Yeşil"></button>
+                    <button class="color-btn" data-color="#0000FF" style="background: #0000FF;" title="Mavi"></button>
+                    <button class="color-btn" data-color="#FFFF00" style="background: #FFFF00;" title="Sarı"></button>
+                    <button class="color-btn" data-color="#FF00FF" style="background: #FF00FF;" title="Pembe"></button>
+                    <button class="color-btn" data-color="#00FFFF" style="background: #00FFFF;" title="Camgöbeği"></button>
+                    <button class="color-btn" data-color="#FFA500" style="background: #FFA500;" title="Turuncu"></button>
+                    <button class="color-btn" data-color="#800080" style="background: #800080;" title="Mor"></button>
+                    <button class="color-btn" data-color="#FF1493" style="background: #FF1493;" title="Koyu Pembe"></button>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3>Boyut Kontrolleri</h3>
+                <div class="size-controls">
+                    <button class="ctrl-btn" id="decreaseBtn" title="Küçült">−</button>
+                    <button class="ctrl-btn" id="resetBtn" title="Varsayılan Boyut">⟲</button>
+                    <button class="ctrl-btn" id="increaseBtn" title="Büyüt">+</button>
+                    <button class="ctrl-btn" id="fullscreenBtn" title="Tam Ekran">⛶</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Digital 7-Segment Saat WPA</p>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
